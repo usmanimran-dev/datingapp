@@ -1,0 +1,17 @@
+<div *ngIf="profileData" class="profile">
+  <img [src]="profileData.image" alt="{{ profileData.name }}" width="150" />
+   <h2>{{ profileData.name }}, {{ profileData.age }}</h2>
+  <h4>{{ profileData.gender }} | {{ profileData.city }}</h4>
+
+  <p>Profession: {{ profileData.profession }}</p>
+  <p>Bio: {{ profileData.bio }}</p>
+  <p>Hobbies: {{ profileData.hobbies}}</p>
+  <p>Interests: {{ profileData.interests}}</p>
+  <p>Status: {{ profileData.isOnline }}</p>
+
+  <p>Last Active: {{ profileData.lastActive }}</p>
+  <button routerLink="/dashboard">Back to Dashboard</button>
+  <button (click)="gotoChat()" >Continue to Chat</button>
+
+
+</div>

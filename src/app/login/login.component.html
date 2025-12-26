@@ -1,0 +1,22 @@
+<div class="login-wrapper">
+  <form [formGroup]="loginForm" (ngSubmit)="login()">
+    <h2>Welcome Back</h2>
+    <p class="login-subtitle">Continue your journey to find love</p>
+
+    <div class="input-group">
+      <label>Email Address</label>
+      <input type="email" placeholder="e.g. alex@example.com" formControlName="email" />
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" formControlName="password" />
+    </div>
+
+    <button type="submit" [disabled]="loginForm.invalid" class="submit-btn">
+      Sign In
+    </button>
+
+    <p class="footer-text">Don't have an account? <a routerLink="/signup">Sign Up</a></p>
+  </form>
+</div>

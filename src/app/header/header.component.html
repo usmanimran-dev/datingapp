@@ -1,0 +1,14 @@
+<nav class="nav-container">
+  <div class="brand" routerLink="/">DatingApp</div>
+  <div class="nav-links">
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <ng-container *ngIf="(user$ | async) as user; else loggedOut">
+      <a routerLink="/profile" routerLinkActive="active">Profile</a>
+      <a (click)="logout()" style="cursor: pointer;">Logout</a>
+    </ng-container>
+    <ng-template #loggedOut>
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+      <a routerLink="/signup" routerLinkActive="active">Sign Up</a>
+    </ng-template>
+  </div>
+</nav>

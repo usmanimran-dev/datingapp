@@ -1,0 +1,43 @@
+<!-- src/app/dashboard/dashboard.component.html -->
+<div class="dashboard-container">
+  <div class="user-grid">
+    <div *ngFor="let user of users$ | async" class="user-card">
+      <div class="image-wrapper">
+        <img [src]="user.profilePicture || ''" [alt]="user.name" class="profile-pic" />
+        <div class="age-badge">{{ user.age }}, {{ user.gender }}</div>
+      </div>
+
+      <div class="card-content">
+        <div class="user-header">
+          <h3>{{ user.name }}</h3>
+          <span class="status-online" *ngIf="user['last online']">Online: {{ user['last online'] }}</span>
+        </div>
+
+        <div class="location"> {{ user.city }}</div>
+
+        <p class="bio">{{ user.bio }}</p>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="label">Looking for:</span>
+            <span class="value">{{ user.lookingfor }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Status:</span>
+            <span class="value">{{ user['martial status'] }}</span>
+          </div>
+          <div class="detail-item full-width">
+            <span class="label">Email:</span>
+            <span class="value">{{ user.email }}</span>
+          </div>
+        </div>
+
+        <div class="interests-cloud" *ngIf="user.interests && user.interests.length > 0">
+          <span *ngFor="let interest of user.interests" class="interest-tag">#{{ interest }}</span>
+        </div>
+
+        <button (click)="openChat(user)" class="chat-btn">Continue to Chat</button>
+      </div>
+    </div>
+  </div>
+</div>

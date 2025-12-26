@@ -1,0 +1,71 @@
+<div class="chat-system-layout">
+  <!-- Sidebar -->
+  <aside class="chat-sidebar">
+    <div class="sidebar-header">
+      <h2>Messages</h2>
+    </div>
+    <div class="conversation-list">
+      <div *ngFor="let conv of conversations$ | async" class="conv-shard" [class.active]="conv.id === conversationId"
+        (click)="selectConversation(conv)">
+
+        <div class="avatar">
+          <img *ngIf="getPartnerInfo(conv).photo" [src]="getPartnerInfo(conv).photo" [alt]="getPartnerInfo(conv).name">
+          <div *ngIf="!getPartnerInfo(conv).photo" class="avatar-placeholder">
+            {{ (getPartnerInfo(conv).name || 'U')[0] }}
+          </div>
+        </div>
+
+        <div class="conv-info">
+          <div class="top-row">
+            <span class="name">{{ getPartnerInfo(conv).name }}</span>
+            <span class="time" *ngIf="conv.lastTimestamp">{{ conv.lastTimestamp.toDate() | date:'shortTime' }}</span>
+          </div>
+          <div class="last-msg">{{ conv.lastMessage || 'Start a conversation...' }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="chat-main" *ngIf="selectedChat; else noChat">
+    <header class="chat-header">
+      <div class="partner-meta">
+        <img *ngIf="getPartnerInfo(selectedChat).photo" [src]="getPartnerInfo(selectedChat).photo"
+          [alt]="getPartnerInfo(selectedChat).name" />
+        <div *ngIf="!getPartnerInfo(selectedChat).photo" class="avatar-placeholder">{{
+          (getPartnerInfo(selectedChat).name || 'U')[0] }}</div>
+        <div class="header-info">
+          <h3>{{ getPartnerInfo(selectedChat).name }}</h3>
+          <span class="status-indicator">Online</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="messages-viewport" #scrollContainer>
+      <div *ngFor="let msg of messages$ | async" class="message-row"
+        [ngClass]="msg.senderId === currentUser?.uid ? 'outgoing' : 'incoming'">
+        <div class="bubble">
+          <span class="text">{{ msg.text }}</span>
+          <span class="msg-time" *ngIf="msg.timestamp">{{ msg.timestamp.toDate() | date:'HH:mm' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <footer class="input-area">
+      <input type="text" placeholder="Type your message..." [(ngModel)]="inputText" (keyup.enter)="sendMessage()" />
+      <button (click)="sendMessage()" class="send-btn">
+        <i class="send-icon">➤</i>
+      </button>
+    </footer>
+  </main>
+
+  <ng-template #noChat>
+    <div class="no-chat-placeholder">
+      <div class="placeholder-content">
+        <div class="icon">💬</div>
+        <h3>Select a conversation</h3>
+        <p>Choose someone from the sidebar to start chatting!</p>
+      </div>
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,56 @@
+<div class="signup-wrapper">
+  <form [formGroup]="signupForm" (ngSubmit)="submitForm()">
+    <h2>Create Account</h2>
+    <p class="form-subtitle">Find your perfect match today</p>
+
+    <input type="text" formControlName="name" placeholder="Full Name" required>
+    <input type="email" formControlName="email" placeholder="Email Address" required>
+    <input type="password" formControlName="password" placeholder="Password (min 6 chars)" required>
+
+    <div style="display: flex; gap: 15px;">
+      <input type="number" formControlName="age" placeholder="Age" required>
+      <select formControlName="gender" required>
+        <option value="">Gender</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+    </div>
+
+    <input type="text" formControlName="city" placeholder="City" required>
+
+    <select formControlName="maritalStatus" required>
+      <option value="">Marital Status</option>
+      <option value="single">Single</option>
+      <option value="married">Married</option>
+    </select>
+
+    <textarea formControlName="bio" placeholder="Tell us about yourself..." required></textarea>
+
+    <select formControlName="lookingfor" required>
+      <option value="">Who are you looking for?</option>
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+      <option value="everyone">Everyone</option>
+    </select>
+
+    <div class="file-upload-container">
+      <label for="profilePic" class="secondary-btn">Upload Profile Picture</label>
+      <input id="profilePic" type="file" (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+      <div *ngIf="imageBase64" class="image-preview">
+        <img [src]="imageBase64" alt="Preview">
+        <button type="button" (click)="removeImage()" class="remove-img-btn">×</button>
+      </div>
+    </div>
+
+    <div formArrayName="hobbies">
+      <div *ngFor="let hobby of hobbies.controls; let i = index" class="hobby-group">
+        <input [formControlName]="i" placeholder="Add interest (e.g. Travel)">
+        <button type="button" (click)="removeHobby(i)" class="secondary-btn">×</button>
+      </div>
+    </div>
+
+    <button type="button" (click)="addHobby()" class="secondary-btn">+ Add Interest</button>
+
+    <button type="submit" class="submit-btn" [disabled]="signupForm.invalid">Sign Up & Start Matching</button>
+  </form>
+</div>
