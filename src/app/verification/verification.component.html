@@ -1,0 +1,242 @@
+<div class="verification-container">
+  <div class="verification-header">
+    <h1>Profile Verification</h1>
+    <p>Get verified to build trust and increase your match potential</p>
+  </div>
+
+  <!-- Current Status -->
+  <div *ngIf="verificationStatus !== 'none'" class="status-card" [style.border-color]="getVerificationStatusColor()">
+    <div class="status-icon" [style.color]="getVerificationStatusColor()">
+      <svg *ngIf="verificationStatus === 'pending'" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      <svg *ngIf="verificationStatus === 'approved'" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+      </svg>
+      <svg *ngIf="verificationStatus === 'rejected'" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+      </svg>
+    </div>
+    <div class="status-content">
+      <h3>Status: {{ verificationStatus | titlecase }}</h3>
+      <p>{{ getVerificationStatusText() }}</p>
+    </div>
+  </div>
+
+  <!-- Benefits -->
+  <div class="benefits-section">
+    <h2>Why Get Verified?</h2>
+    <div class="benefits-grid">
+      <div *ngFor="let benefit of getVerificationBenefits()" class="benefit-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#10b981">
+          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+        <span>{{ benefit }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verification Form -->
+  <div *ngIf="verificationStatus === 'none'" class="verification-form">
+    <!-- Progress -->
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="(currentStep / totalSteps) * 100"></div>
+      </div>
+      <div class="step-indicator">Step {{ currentStep }} of {{ totalSteps }}</div>
+    </div>
+
+    <h2>{{ getStepTitle() }}</h2>
+
+    <!-- Step 1: Choose Method -->
+    <div *ngIf="currentStep === 1" class="step-content">
+      <div class="verification-methods">
+        <div class="method-card" (click)="currentStep = 2; verificationType = 'photo'">
+          <div class="method-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="#3b82f6">
+              <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+            </svg>
+          </div>
+          <h3>Photo Verification</h3>
+          <p>Upload a clear photo of yourself holding a piece of paper with today's date</p>
+          <ul>
+            <li>Fastest method</li>
+            <li>Reviewed within 24 hours</li>
+            <li>Basic verification badge</li>
+          </ul>
+        </div>
+
+        <div class="method-card" (click)="currentStep = 2; verificationType = 'id'">
+          <div class="method-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="#10b981">
+              <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+            </svg>
+          </div>
+          <h3>ID Verification</h3>
+          <p>Upload a government ID and a selfie for maximum trust</p>
+          <ul>
+            <li>Highest level of verification</li>
+            <li>Premium verification badge</li>
+            <li>Reviewed within 48 hours</li>
+          </ul>
+        </div>
+
+        <div class="method-card" (click)="startVideoVerification()">
+          <div class="method-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="#f59e0b">
+              <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+            </svg>
+          </div>
+          <h3>Video Verification</h3>
+          <p>Record a short video saying your name and today's date</p>
+          <ul>
+            <li>Most authentic method</li>
+            <li>Live verification</li>
+            <li>Instant processing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Upload Documents -->
+    <div *ngIf="currentStep === 2" class="step-content">
+      <!-- Photo Verification -->
+      <div *ngIf="verificationType === 'photo'" class="upload-section">
+        <h3>Photo Verification</h3>
+        <div class="guidelines">
+          <h4>Guidelines:</h4>
+          <ul>
+            <li *ngFor="let guideline of getPhotoGuidelines()">{{ guideline }}</li>
+          </ul>
+        </div>
+        
+        <div class="upload-area" *ngIf="!photoData">
+          <input type="file" accept="image/*" (change)="onPhotoSelected($event)" #photoInput>
+          <div class="upload-placeholder" (click)="photoInput.click()">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <p>Click to upload verification photo</p>
+            <small>JPG, PNG (Max 5MB)</small>
+          </div>
+        </div>
+
+        <div *ngIf="photoData" class="uploaded-file">
+          <img [src]="photoData" alt="Verification photo" />
+          <button class="remove-btn" (click)="removePhoto('photo')">Remove</button>
+        </div>
+      </div>
+
+      <!-- ID Verification -->
+      <div *ngIf="verificationType === 'id'" class="upload-section">
+        <h3>ID Document</h3>
+        <div class="guidelines">
+          <h4>ID Guidelines:</h4>
+          <ul>
+            <li *ngFor="let guideline of getIDGuidelines()">{{ guideline }}</li>
+          </ul>
+        </div>
+        
+        <div class="upload-area" *ngIf="!idDocumentData">
+          <input type="file" accept="image/*" (change)="onIdDocumentSelected($event)" #idInput>
+          <div class="upload-placeholder" (click)="idInput.click()">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+            </svg>
+            <p>Upload ID Document</p>
+            <small>JPG, PNG (Max 10MB)</small>
+          </div>
+        </div>
+
+        <div *ngIf="idDocumentData" class="uploaded-file">
+          <img [src]="idDocumentData" alt="ID Document" />
+          <button class="remove-btn" (click)="removePhoto('id')">Remove</button>
+        </div>
+
+        <h3 style="margin-top: 30px;">Selfie with ID</h3>
+        <div class="upload-area" *ngIf="!selfieData">
+          <input type="file" accept="image/*" (change)="onSelfieSelected($event)" #selfieInput>
+          <div class="upload-placeholder" (click)="selfieInput.click()">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <p>Upload Selfie with ID</p>
+            <small>JPG, PNG (Max 5MB)</small>
+          </div>
+        </div>
+
+        <div *ngIf="selfieData" class="uploaded-file">
+          <img [src]="selfieData" alt="Selfie with ID" />
+          <button class="remove-btn" (click)="removePhoto('selfie')">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Review & Submit -->
+    <div *ngIf="currentStep === 3" class="step-content">
+      <div class="review-section">
+        <h3>Review Your Information</h3>
+        
+        <div class="review-item">
+          <h4>Verification Method:</h4>
+          <p>{{ verificationType | titlecase }}</p>
+        </div>
+
+        <div *ngIf="photoData" class="review-item">
+          <h4>Verification Photo:</h4>
+          <img [src]="photoData" alt="Verification photo" class="review-image" />
+        </div>
+
+        <div *ngIf="idDocumentData" class="review-item">
+          <h4>ID Document:</h4>
+          <img [src]="idDocumentData" alt="ID Document" class="review-image" />
+        </div>
+
+        <div *ngIf="selfieData" class="review-item">
+          <h4>Selfie:</h4>
+          <img [src]="selfieData" alt="Selfie" class="review-image" />
+        </div>
+
+        <div class="terms-section">
+          <label class="checkbox-label">
+            <input type="checkbox" required>
+            <span>I confirm that all uploaded documents are authentic and belong to me</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" required>
+            <span>I understand that providing false information may result in account suspension</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="form-actions">
+      <button class="btn-secondary" (click)="previousStep()" *ngIf="currentStep > 1">
+        Previous
+      </button>
+      
+      <button class="btn-primary" (click)="nextStep()" *ngIf="currentStep < totalSteps">
+        Next
+      </button>
+      
+      <button class="btn-primary" 
+              *ngIf="currentStep === totalSteps" 
+              (click)="submitVerification()" 
+              [disabled]="isLoading">
+        <span *ngIf="!isLoading">Submit Verification</span>
+        <span *ngIf="isLoading">Submitting...</span>
+      </button>
+    </div>
+  </div>
+</div>

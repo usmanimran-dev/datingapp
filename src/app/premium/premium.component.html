@@ -1,0 +1,205 @@
+<div class="premium-container">
+  <!-- Header -->
+  <header class="premium-header">
+    <h1>Upgrade Your Dating Experience</h1>
+    <p>Unlock premium features and find your perfect match faster</p>
+  </header>
+
+  <!-- Current Status -->
+  <div class="status-card">
+    <div class="status-info">
+      <h3>Current Plan: {{ getSubscriptionStatus() }}</h3>
+      <p *ngIf="hasActiveSubscription()">
+        Valid until: {{ getSubscriptionEndDate() }}
+      </p>
+      <p *ngIf="!currentSubscription">
+        You're on the free plan. Upgrade to unlock premium features!
+      </p>
+    </div>
+    <div class="status-actions">
+      <button *ngIf="currentSubscription && currentSubscription.status === 'active'" 
+              class="btn-secondary" 
+              (click)="cancelSubscription()">
+        Cancel Subscription
+      </button>
+    </div>
+  </div>
+
+  <!-- Premium Features -->
+  <section class="features-section">
+    <h2>Premium Features</h2>
+    <div class="features-grid">
+      <div *ngFor="let feature of getPremiumFeatures()" 
+           class="feature-card"
+           [class.available]="feature.available">
+        <div class="feature-icon">{{ feature.icon }}</div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+        <div class="feature-status">
+          <span *ngIf="feature.available" class="status-active">✓ Available</span>
+          <span *ngIf="!feature.available" class="status-locked">🔒 Locked</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subscription Plans -->
+  <section class="plans-section">
+    <h2>Choose Your Plan</h2>
+    <div class="plans-grid">
+      <div *ngFor="let plan of subscriptionPlans" 
+           class="plan-card"
+           [class.popular]="plan.isPopular"
+           [class.current]="currentSubscription && currentSubscription.planId === plan.id">
+        <div *ngIf="plan.isPopular" class="popular-badge">Most Popular</div>
+        <div *ngIf="currentSubscription && currentSubscription.planId === plan.id" class="current-badge">Current Plan</div>
+        
+        <div class="plan-header">
+          <h3>{{ plan.name }}</h3>
+          <div class="plan-price">
+            <span class="price">{{ formatPrice(plan.price) }}</span>
+            <span class="duration">/month</span>
+          </div>
+        </div>
+
+        <div class="plan-features">
+          <div *ngFor="let feature of plan.features" class="feature-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#10b981">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>{{ feature }}</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" 
+                (click)="selectPlan(plan)"
+                [disabled]="currentSubscription && currentSubscription.planId === plan.id">
+          {{ currentSubscription && currentSubscription.planId === plan.id ? 'Current Plan' : 'Choose Plan' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Boosts -->
+  <section class="boosts-section">
+    <h2>Power Up Your Profile</h2>
+    <div class="active-boosts" *ngIf="activeBoosts.length > 0">
+      <h3>Active Boosts</h3>
+      <div *ngFor="let boost of activeBoosts" class="active-boost">
+        <div class="boost-info">
+          <span class="boost-type">{{ boost.type | titlecase }} Boost</span>
+          <span class="boost-time">Ends in: {{ getRemainingTime(boost) }}</span>
+        </div>
+        <div class="boost-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getBoostProgress(boost)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="boosts-grid">
+      <div *ngFor="let boost of getBoostFeatures()" class="boost-card">
+        <h3>{{ boost.name }}</h3>
+        <p>{{ boost.description }}</p>
+        <div class="boost-details">
+          <span class="boost-duration">{{ boost.duration }}</span>
+          <span class="boost-price">{{ formatPrice(boost.price) }}</span>
+        </div>
+        <button class="btn-secondary" (click)="purchaseBoost(boost.type)">
+          Get Boost
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coins -->
+  <section class="coins-section">
+    <h2>Get Coins</h2>
+    <div class="coins-header">
+      <div class="current-coins">
+        <span class="coins-icon">🪙</span>
+        <span class="coins-amount">{{ userCoins }}</span>
+        <span class="coins-label">Coins Available</span>
+      </div>
+      <button class="btn-secondary" (click)="purchaseSuperLikes()">
+        Buy Super Likes ({{ formatPrice(monetizationService.getSuperLikePrice() * 5) }})
+      </button>
+    </div>
+
+    <div class="coins-grid">
+      <div *ngFor="let pkg of coinPackages" class="coin-package">
+        <h3>{{ pkg.name }}</h3>
+        <div class="coin-amount">
+          <span class="coins">{{ pkg.coins }}</span>
+          <span *ngIf="pkg.bonus" class="bonus">+{{ pkg.bonus }} Bonus</span>
+        </div>
+        <div *ngIf="pkg.bonus" class="bonus-badge">
+          {{ getBonusPercentage(pkg) }}% Extra
+        </div>
+        <div class="package-price">{{ formatPrice(pkg.price) }}</div>
+        <button class="btn-primary" (click)="selectCoinPackage(pkg)">
+          Purchase
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Payment Modal -->
+  <div *ngIf="showPaymentModal" class="modal-overlay" (click)="closePaymentModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Complete Purchase</h2>
+        <button class="close-btn" (click)="closePaymentModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="purchase-summary">
+          <div class="summary-item">
+            <span>Item:</span>
+            <span>{{ getPurchaseItemName() }}</span>
+          </div>
+          <div class="summary-item">
+            <span>Price:</span>
+            <span>{{ formatPrice(selectedAmount) }}</span>
+          </div>
+        </div>
+
+        <div class="payment-methods">
+          <h3>Payment Method</h3>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment" value="card" checked>
+              <span>💳 Credit/Debit Card</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="paypal">
+              <span>💰 PayPal</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="google">
+              <span>📱 Google Pay</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="secure-notice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#10b981">
+            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+          </svg>
+          <span>Secure payment powered by Stripe</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closePaymentModal()">Cancel</button>
+        <button class="btn-primary" 
+                (click)="processPayment()" 
+                [disabled]="isLoading">
+          <span *ngIf="!isLoading">Pay {{ formatPrice(selectedAmount) }}</span>
+          <span *ngIf="isLoading">Processing...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

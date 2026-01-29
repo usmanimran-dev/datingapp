@@ -1,0 +1,214 @@
+<div class="complete-profile-wrapper">
+  <div class="progress-container">
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="getStepProgress()"></div>
+    </div>
+    <div class="step-indicator">Step {{ currentStep }} of {{ totalSteps }}</div>
+  </div>
+
+  <div class="form-container">
+    <h2>{{ getStepTitle() }}</h2>
+    
+    <form [formGroup]="profileForm">
+      <!-- Step 1: Basic Information -->
+      <div *ngIf="currentStep === 1" class="step-content">
+        <div class="photo-upload">
+          <div class="photo-preview" *ngIf="imageBase64">
+            <img [src]="imageBase64" alt="Profile" />
+            <button type="button" class="remove-photo" (click)="removeImage()">×</button>
+          </div>
+          <div class="photo-placeholder" *ngIf="!imageBase64">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Add Photo</span>
+          </div>
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" formControlName="age" placeholder="25" />
+            <div class="error" *ngIf="profileForm.get('age')?.invalid && profileForm.get('age')?.touched">
+              Age must be between 18 and 100
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Gender</label>
+            <select formControlName="gender">
+              <option value="">Select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="non-binary">Non-binary</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" formControlName="city" placeholder="New York, NY" />
+        </div>
+      </div>
+
+      <!-- Step 2: About You -->
+      <div *ngIf="currentStep === 2" class="step-content">
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea formControlName="bio" rows="4" placeholder="Tell us about yourself... What makes you unique? What are you passionate about?"></textarea>
+          <div class="char-count">{{ profileForm.get('bio')?.value?.length || 0 }}/500</div>
+          <div class="error" *ngIf="profileForm.get('bio')?.invalid && profileForm.get('bio')?.touched">
+            Bio must be between 50 and 500 characters
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Looking For</label>
+          <select formControlName="lookingfor">
+            <option value="">What are you looking for?</option>
+            <option value="serious relationship">Serious Relationship</option>
+            <option value="casual dating">Casual Dating</option>
+            <option value="friendship">Friendship</option>
+            <option value="marriage">Marriage</option>
+            <option value="not sure">Not Sure Yet</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Marital Status</label>
+          <select formControlName="maritalStatus">
+            <option value="">Select status</option>
+            <option value="single">Single</option>
+            <option value="divorced">Divorced</option>
+            <option value="widowed">Widowed</option>
+            <option value="separated">Separated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 3: Interests -->
+      <div *ngIf="currentStep === 3" class="step-content">
+        <div class="interests-header">
+          <h3>Select at least 3 interests</h3>
+          <p>Choose the activities and topics you enjoy</p>
+        </div>
+
+        <div class="interests-categories">
+          <div class="category" *ngFor="let category of interestCategories | keyvalue">
+            <h4>{{ category.key }}</h4>
+            <div class="interest-tags">
+              <span 
+                *ngFor="let interest of category.value"
+                class="interest-tag"
+                [class.selected]="isInterestSelected(interest)"
+                (click)="toggleInterest(interest)"
+              >
+                {{ interest }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="selected-interests">
+          <h4>Selected ({{ interests.length }}/3+)</h4>
+          <div class="selected-tags">
+            <span *ngFor="let interest of interests.value; let i = index" class="selected-tag">
+              {{ interest }}
+              <button type="button" (click)="interests.removeAt(i)">×</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Preferences -->
+      <div *ngIf="currentStep === 4" class="step-content">
+        <div formGroupName="preferences">
+          <div class="form-group">
+            <label>Age Range</label>
+            <div class="range-inputs">
+              <input type="number" formControlName="min" placeholder="Min" />
+              <span>to</span>
+              <input type="number" formControlName="max" placeholder="Max" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Maximum Distance (miles)</label>
+            <input type="number" formControlName="maxDistance" placeholder="50" />
+          </div>
+
+          <div class="form-group">
+            <label>Interested In</label>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" value="male" formControlName="interestedIn" />
+                <span>Men</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="female" formControlName="interestedIn" />
+                <span>Women</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" value="non-binary" formControlName="interestedIn" />
+                <span>Non-binary</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Relationship Goals</label>
+            <select formControlName="relationshipGoals">
+              <option value="">Select your goal</option>
+              <option value="long-term">Long-term relationship</option>
+              <option value="short-term">Short-term dating</option>
+              <option value="marriage">Marriage</option>
+              <option value="friendship">Friendship first</option>
+              <option value="open">Open to possibilities</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <h4>Privacy Settings</h4>
+            <div class="toggle-group">
+              <label class="toggle-label">
+                <input type="checkbox" formControlName="showOnlineStatus" />
+                <span>Show online status</span>
+              </label>
+              <label class="toggle-label">
+                <input type="checkbox" formControlName="showAge" />
+                <span>Show age</span>
+              </label>
+              <label class="toggle-label">
+                <input type="checkbox" formControlName="showDistance" />
+                <span>Show distance</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="previousStep()" *ngIf="currentStep > 1">
+          Previous
+        </button>
+        
+        <button type="button" class="btn-primary" (click)="nextStep()" *ngIf="currentStep < totalSteps">
+          Next
+        </button>
+        
+        <button type="button" class="btn-primary" (click)="completeProfile()" *ngIf="currentStep === totalSteps" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Complete Profile</span>
+          <span *ngIf="isLoading">Completing...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,28 +1,84 @@
 <div class="signup-wrapper">
   <form [formGroup]="signupForm" (ngSubmit)="submitForm()">
-    <h2>Create Account</h2>
-    <p class="form-subtitle">Find your perfect match today</p>
+    <h2>Create your Velora profile</h2>
+    <p class="form-subtitle">Build trust fast and start meeting genuine people.</p>
 
     <input type="text" formControlName="name" placeholder="Full Name" required>
     <input type="email" formControlName="email" placeholder="Email Address" required>
     <input type="password" formControlName="password" placeholder="Password (min 6 chars)" required>
+    <input type="text" formControlName="phoneNumber" placeholder="Phone Number" required>
 
-    <div style="display: flex; gap: 15px;">
+    <div class="field-row">
+      <input type="date" formControlName="dateOfBirth" placeholder="Date of Birth" required>
       <input type="number" formControlName="age" placeholder="Age" required>
+    </div>
+
+    <div class="field-row">
       <select formControlName="gender" required>
         <option value="">Gender</option>
         <option value="male">Male</option>
         <option value="female">Female</option>
+        <option value="non-binary">Non-binary</option>
+      </select>
+      <select formControlName="relationshipGoal" required>
+        <option value="">Relationship Goal</option>
+        <option value="serious">Serious relationship</option>
+        <option value="dating">Dating</option>
+        <option value="friendship">Friendship</option>
+        <option value="exploring">Exploring</option>
       </select>
     </div>
 
-    <input type="text" formControlName="city" placeholder="City" required>
+    <div class="field-row">
+      <input type="text" formControlName="city" placeholder="City" required>
+      <input type="text" formControlName="country" placeholder="Country" required>
+    </div>
 
-    <select formControlName="maritalStatus" required>
-      <option value="">Marital Status</option>
-      <option value="single">Single</option>
-      <option value="married">Married</option>
-    </select>
+    <div class="field-row">
+      <select formControlName="maritalStatus" required>
+        <option value="">Marital Status</option>
+        <option value="single">Single</option>
+        <option value="divorced">Divorced</option>
+        <option value="widowed">Widowed</option>
+      </select>
+      <input type="number" formControlName="heightCm" placeholder="Height (cm)" required>
+    </div>
+
+    <div class="field-row">
+      <input type="text" formControlName="occupation" placeholder="Occupation" required>
+      <select formControlName="educationLevel" required>
+        <option value="">Education Level</option>
+        <option value="high-school">High school</option>
+        <option value="bachelors">Bachelor's</option>
+        <option value="masters">Master's</option>
+        <option value="doctorate">Doctorate</option>
+      </select>
+    </div>
+
+    <div class="field-row">
+      <select formControlName="smoking" required>
+        <option value="">Smoking</option>
+        <option value="no">Non-smoker</option>
+        <option value="occasionally">Occasionally</option>
+        <option value="yes">Smoker</option>
+      </select>
+      <select formControlName="drinking" required>
+        <option value="">Drinking</option>
+        <option value="no">Never</option>
+        <option value="socially">Socially</option>
+        <option value="often">Often</option>
+      </select>
+    </div>
+
+    <div class="field-row">
+      <select formControlName="kidsPreference" required>
+        <option value="">Kids Preference</option>
+        <option value="want">Want kids</option>
+        <option value="open">Open to kids</option>
+        <option value="not">Don't want kids</option>
+      </select>
+      <input type="text" formControlName="religion" placeholder="Religion (optional)">
+    </div>
 
     <textarea formControlName="bio" placeholder="Tell us about yourself..." required></textarea>
 

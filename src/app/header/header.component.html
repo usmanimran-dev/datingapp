@@ -1,9 +1,16 @@
 <nav class="nav-container">
-  <div class="brand" routerLink="/">DatingApp</div>
+  <div class="brand" routerLink="/">Velora</div>
   <div class="nav-links">
-    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/workflow" routerLinkActive="active">Workflow</a>
+    <a routerLink="/dashboard" routerLinkActive="active">Home</a>
+    <a routerLink="/swipe" routerLinkActive="active">Discover</a>
+    <a routerLink="/retention" routerLinkActive="active">Daily Picks</a>
+    <a routerLink="/notifications" routerLinkActive="active">Alerts</a>
     <ng-container *ngIf="(user$ | async) as user; else loggedOut">
       <a routerLink="/profile" routerLinkActive="active">Profile</a>
+      <a routerLink="/verification" routerLinkActive="active">Verify</a>
+      <a routerLink="/premium" routerLinkActive="active">Premium</a>
+      <a routerLink="/admin" routerLinkActive="active">Admin</a>
       <a (click)="logout()" style="cursor: pointer;">Logout</a>
     </ng-container>
     <ng-template #loggedOut>

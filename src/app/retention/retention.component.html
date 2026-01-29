@@ -1,0 +1,88 @@
+<div class="retention-container">
+  <header class="retention-header">
+    <h1>Daily Boost</h1>
+    <p>Keep your momentum and unlock rewards for consistent activity.</p>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Login Streak</span>
+      <span class="stat-value">{{ streakCount }} days</span>
+      <span class="stat-note">{{ getStreakMessage() }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Weekly Goals</span>
+      <span class="stat-value">{{ weeklyGoals }}/5</span>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="getWeeklyProgress()"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Reward Points</span>
+      <span class="stat-value">{{ getTotalPoints() }}</span>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="getRewardProgress()"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="daily-picks">
+    <div class="section-header">
+      <h2>Today’s Picks</h2>
+      <p>Curated profiles based on your activity and preferences.</p>
+    </div>
+
+    <div class="pick-grid">
+      <article class="pick-card" *ngFor="let pick of dailyPicks">
+        <div class="pick-photo" [style.backgroundImage]="'url(' + (pick.profilePicture || 'assets/default-avatar.png') + ')'">
+          <div class="compatibility" [style.background]="getCompatibilityColor(pick.compatibilityScore)">
+            {{ pick.compatibilityScore }}%
+          </div>
+        </div>
+        <div class="pick-content">
+          <h3>{{ pick.name }}, {{ pick.age }}</h3>
+          <p class="pick-city">{{ pick.city }}</p>
+          <p class="pick-bio">{{ pick.bio }}</p>
+          <div class="pick-tags">
+            <span class="tag" *ngFor="let interest of pick.interests">{{ interest }}</span>
+          </div>
+          <div class="pick-actions">
+            <button class="btn-secondary" (click)="viewProfile(pick)">View Profile</button>
+            <button class="btn-primary" (click)="startChat(pick)">Start Chat</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="activity-section">
+    <div class="section-header">
+      <h2>Activity Rewards</h2>
+      <p>Complete tasks to earn bonuses and premium perks.</p>
+    </div>
+
+    <div class="reward-list">
+      <div class="reward-item" *ngFor="let reward of activityRewards" [class.completed]="reward.isCompleted">
+        <div class="reward-info">
+          <h3>{{ reward.title }}</h3>
+          <p>{{ reward.description }}</p>
+        </div>
+        <div class="reward-meta">
+          <span class="points">+{{ reward.points }} pts</span>
+          <span class="status">{{ reward.isCompleted ? 'Completed' : 'In progress' }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-card">
+      <h3>Boost your trust & visibility</h3>
+      <p>Verify your profile or upgrade to premium to unlock top picks and priority likes.</p>
+      <div class="cta-actions">
+        <button class="btn-secondary" (click)="goToVerification()">Get Verified</button>
+        <button class="btn-primary" (click)="goToPremium()">Upgrade to Premium</button>
+      </div>
+    </div>
+  </section>
+</div>

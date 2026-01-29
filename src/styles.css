@@ -1,23 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Manrope:wght@300;400;500;600;700&display=swap');
 
 :root {
-    --primary: #ff4081;
-    --primary-hover: #f50057;
-    --secondary: #6200ea;
-    --bg-page: #f8f9fa;
+    --primary: #0f766e;
+    --primary-hover: #0a5f59;
+    --secondary: #f97316;
+    --accent: #fbbf24;
+    --bg-page: #f6f4f1;
     --bg-card: #ffffff;
-    --text-main: #212529;
-    --text-muted: #6c757d;
-    --border-color: #dee2e6;
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-    --radius: 12px;
+    --text-main: #1f2933;
+    --text-muted: #52606d;
+    --border-color: #e5e7eb;
+    --shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 14px 30px rgba(15, 23, 42, 0.12);
+    --radius: 16px;
 }
 
 body {
     margin: 0;
-    font-family: 'Montserrat', sans-serif;
-    background-color: var(--bg-page);
+    font-family: 'Manrope', sans-serif;
+    background: radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 40%),
+        radial-gradient(circle at top right, rgba(249, 115, 22, 0.08), transparent 45%),
+        var(--bg-page);
     color: var(--text-main);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
@@ -32,4 +35,6 @@ h2,
 h3 {
     margin: 0;
     color: var(--text-main);
+    font-family: 'Fraunces', serif;
+    letter-spacing: 0.01em;
 }

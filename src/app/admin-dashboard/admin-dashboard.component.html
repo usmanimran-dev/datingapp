@@ -1,0 +1,96 @@
+<div class="admin-dashboard">
+  <header class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <p>Monitor safety, engagement, and revenue in real time.</p>
+  </header>
+
+  <section class="metrics-grid">
+    <div class="metric-card" *ngFor="let metric of metrics">
+      <span class="metric-label">{{ metric.label }}</span>
+      <h3>{{ metric.value }}</h3>
+      <span class="metric-change" [class]="getTrendClass(metric.trend)">
+        {{ getTrendIcon(metric.trend) }} {{ metric.change }}
+      </span>
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-header">
+      <h2>User Management</h2>
+      <p>Review user status and take quick moderation actions.</p>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Status</th>
+            <th>Reports</th>
+            <th>Verified</th>
+            <th>Last Active</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>
+              <div class="user-cell">
+                <span class="user-name">{{ user.name }}</span>
+                <span class="user-email">{{ user.email }}</span>
+              </div>
+            </td>
+            <td><span class="status-pill" [class]="user.status">{{ user.status }}</span></td>
+            <td>{{ user.reports }}</td>
+            <td>{{ user.verified ? 'Yes' : 'No' }}</td>
+            <td>{{ user.lastActive }}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-secondary" (click)="updateUserStatus(user, 'active')">Activate</button>
+                <button class="btn-secondary" (click)="updateUserStatus(user, 'pending')">Review</button>
+                <button class="btn-danger" (click)="updateUserStatus(user, 'suspended')">Suspend</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-header">
+      <h2>Reports Queue</h2>
+      <p>Handle user reports and safety cases.</p>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Reporter</th>
+            <th>Reported User</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let report of reports">
+            <td>{{ report.reporter }}</td>
+            <td>{{ report.reportedUser }}</td>
+            <td>{{ report.reason }}</td>
+            <td><span class="status-pill" [class]="report.status">{{ report.status }}</span></td>
+            <td>{{ report.createdAt }}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-secondary" (click)="reviewReport(report)">Review</button>
+                <button class="btn-primary" (click)="resolveReport(report)">Resolve</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

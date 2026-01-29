@@ -1,0 +1,119 @@
+<div class="swipe-container">
+  <!-- Header -->
+  <header class="swipe-header">
+    <h1>Discover</h1>
+    <div class="header-actions">
+      <button class="refresh-btn" (click)="refreshMatches()" [disabled]="isLoading">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 4v6h-6"/>
+          <path d="M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Finding amazing people for you...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="error-state">
+    <p>{{ errorMessage }}</p>
+    <button class="retry-btn" (click)="refreshMatches()">Try Again</button>
+  </div>
+
+  <!-- No More Users -->
+  <div *ngIf="!isLoading && !errorMessage && !currentUser" class="no-users">
+    <div class="no-users-icon">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+        <line x1="9" y1="9" x2="9.01" y2="9"/>
+        <line x1="15" y1="9" x2="15.01" y2="9"/>
+      </svg>
+    </div>
+    <h2>No more profiles</h2>
+    <p>Check back later for more potential matches!</p>
+    <button class="retry-btn" (click)="refreshMatches()">Refresh</button>
+  </div>
+
+  <!-- Swipe Card -->
+  <div *ngIf="currentUser && !isLoading && !errorMessage" class="swipe-card-container">
+    <div class="swipe-card">
+      <!-- Profile Image -->
+      <div class="profile-image" [style.background-image]="'url(' + (currentUser.profilePicture || 'assets/default-avatar.png') + ')'">
+        <div class="profile-overlay">
+          <div class="profile-info">
+            <h2>{{ currentUser.name }}, {{ currentUser.age }}</h2>
+            <p class="location">{{ currentUser.city }}</p>
+            <p class="distance" *ngIf="currentUser.distance">{{ getDistanceText(currentUser.distance) }}</p>
+          </div>
+          
+          <!-- Compatibility Score -->
+          <div class="compatibility-score" *ngIf="currentUser.compatibilityScore" 
+               [style.color]="getCompatibilityColor(currentUser.compatibilityScore)">
+            <span class="score-value">{{ currentUser.compatibilityScore }}%</span>
+            <span class="score-label">{{ getCompatibilityText(currentUser.compatibilityScore) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Details -->
+      <div class="profile-details">
+        <div class="bio-section">
+          <p class="bio">{{ currentUser.bio }}</p>
+        </div>
+
+        <!-- Interests -->
+        <div class="interests-section" *ngIf="hasCommonInterests(currentUser.commonInterests)">
+          <h3>Common Interests</h3>
+          <div class="interest-tags">
+            <span *ngFor="let interest of getLimitedInterests(currentUser.commonInterests)" 
+                  class="interest-tag common">
+              {{ interest }}
+            </span>
+            <span *ngIf="getMoreInterestsCount(currentUser.commonInterests) > 0" 
+                  class="more-interests">
+              +{{ getMoreInterestsCount(currentUser.commonInterests) }} more
+            </span>
+          </div>
+        </div>
+
+        <!-- Looking For -->
+        <div class="looking-for" *ngIf="currentUser.lookingfor">
+          <span class="label">Looking for:</span>
+          <span class="value">{{ currentUser.lookingfor }}</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="action-btn dislike-btn" (click)="onDislike()" [disabled]="isLoading">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+
+        <button class="action-btn like-btn" (click)="onLike()" [disabled]="isLoading">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </button>
+
+        <button class="action-btn super-like-btn" (click)="onSuperLike()" [disabled]="isLoading">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- View Profile Button -->
+      <button class="view-profile-btn" (click)="viewProfile()">
+        View Full Profile
+      </button>
+    </div>
+  </div>
+</div>

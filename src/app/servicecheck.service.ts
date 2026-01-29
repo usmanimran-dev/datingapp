@@ -1,7 +1,7 @@
-import { Injectable, inject } from '@angular/core';
-import { Firestore, collectionData, collection } from '@angular/fire/firestore';
-import { Auth, authState, signOut, User as FirebaseUser } from '@angular/fire/auth';
-import { Observable, tap } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
+import { AuthService } from './services/auth.service';
+import { LocalDataService } from './services/local-data.service';
 
 export interface User {
   id?: string;
@@ -22,33 +22,26 @@ export interface User {
   providedIn: 'root'
 })
 export class UserService {
-  private firestore: Firestore = inject(Firestore);
-  private auth: Auth = inject(Auth);
+  private readonly usersKey = 'velora_users';
 
-  // Observable for auth state
-  user$: Observable<FirebaseUser | null> = authState(this.auth).pipe(
-    tap(user => {
-      if (user) {
-        localStorage.setItem('user', JSON.stringify(user));
-      } else {
-        localStorage.removeItem('user');
-      }
-    })
-  );
+  user$!: Observable<User | null>;
 
-  constructor() { }
+  constructor(
+    private authService: AuthService,
+    private localData: LocalDataService
+  ) {
+    this.user$ = of(this.authService.currentUser as User | null);
+  }
 
   getUsers(): Observable<User[]> {
-    const usersRef = collection(this.firestore, 'users');
-    return collectionData(usersRef, { idField: 'id' }) as Observable<User[]>;
+    return of(this.localData.getCollection<User>(this.usersKey));
   }
 
   async logout() {
-    await signOut(this.auth);
-    localStorage.removeItem('user');
+    await this.authService.signOut();
   }
 
   get isLoggedIn(): boolean {
-    return !!localStorage.getItem('user');
+    return this.authService.isLoggedIn;
   }
 }

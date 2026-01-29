@@ -1,0 +1,56 @@
+<div class="workflow-container">
+  <header class="workflow-hero">
+    <div class="hero-content">
+      <p class="kicker">Dating Workflow</p>
+      <h1>Build safer, genuine connections from first login to long-term retention.</h1>
+      <p class="subtitle">
+        This experience is designed to keep users secure, verified, and engaged—without adding friction.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" routerLink="/signup">Start Onboarding</a>
+        <a class="btn-secondary" routerLink="/retention">View Daily Picks</a>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="panel-card">
+        <h3>Safety First</h3>
+        <p>Verification, moderation, and block/report tools are embedded in every stage.</p>
+      </div>
+      <div class="panel-card">
+        <h3>Match Quality</h3>
+        <p>Compatibility signals prioritize shared intent, values, and respectful behavior.</p>
+      </div>
+      <div class="panel-card">
+        <h3>Retention Engine</h3>
+        <p>Daily picks, streaks, and rewards keep genuine users coming back.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="workflow-grid">
+    <article class="workflow-card" *ngFor="let step of steps">
+      <div class="card-header">
+        <span class="step-number">0{{ step.id }}</span>
+        <span class="badge" [ngClass]="getBadgeClass(step)">{{ getBadge(step) }}</span>
+      </div>
+      <h2>{{ step.title }}</h2>
+      <p>{{ step.description }}</p>
+      <div class="card-actions">
+        <a *ngFor="let action of step.actions" class="link-chip" [routerLink]="action.route">
+          {{ action.label }}
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="workflow-footer">
+    <div class="footer-card">
+      <h2>Need the full product flow?</h2>
+      <p>Navigate through the app tabs to see every step implemented end-to-end.</p>
+      <div class="footer-actions">
+        <a class="btn-secondary" routerLink="/dashboard">Go to Dashboard</a>
+        <a class="btn-primary" routerLink="/premium">View Premium</a>
+      </div>
+    </div>
+  </section>
+</div>
